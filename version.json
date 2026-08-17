@@ -1,5 +1,5 @@
 {
-  "version": "4.0",
-  "download_url": "https://github.com/MRCHKK/SmartSocialMedia/releases/download/4.0/SmartSocialMedia.zip",
-  "changelog": "Naprawa auto-updatera (logika cachowania i powiadomienia do pliku logs/update_logs.log), nowa nazwa działu 'BEZ WSKAZANIA DZIAŁU' zastępująca 'Ogólne', eliminacja blokad API (rate limit 429) przy włączaniu aplikacji, dodano manualne kasowanie plików Excela."
+  "version": "4.1",
+  "download_url": "https://github.com/MRCHKK/SmartSocialMedia/releases/download/4.1/SmartSocialMedia.zip",
+  "changelog": "Dodano możliwość wielokrotnego filtrowania opinii po wielu lokalizacjach w widoku bazy opinii (wyszukiwarka lokalizacji, zaznacz/odznacz wszystkie, statystyki i filtrowanie na żywo)."
 }

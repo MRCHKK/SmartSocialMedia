@@ -20,7 +20,7 @@ formatter = logging.Formatter('%(asctime)s [%(levelname)s] %(name)s: %(message)s
 fh.setFormatter(formatter)
 logger.addHandler(fh)
 
-VERSION = "4.0"
+VERSION = "4.1"
 DEFAULT_UPDATE_URL = "https://raw.githubusercontent.com/MRCHKK/SmartSocialMedia/refs/heads/main/version.json"
 
 def download_and_install_update(download_url: str) -> bool:

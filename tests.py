@@ -479,6 +479,72 @@ class TestEmployeeDepartmentMapping(unittest.TestCase):
         self.assertNotIn("Jan Kowalski", dane["dzialy"])
 
 
+class TestReviewsFilter(unittest.TestCase):
+    """Testy logiki filtrowania opinii po tekście oraz wielu lokalizacjach."""
+
+    def setUp(self):
+        import pandas as pd
+        self.sample_df = pd.DataFrame([
+            {"Lokalizacja": "Lokalizacja A", "Autor": "Adam Nowak", "Ocena": 5, "Data": "10.05.2026 12:00", "Kategoria": "SERWIS", "Tresc": "Świetny serwis, dziękuję!"},
+            {"Lokalizacja": "Lokalizacja A", "Autor": "Piotr Kowalski", "Ocena": 4, "Data": "11.05.2026 13:00", "Kategoria": "SALON", "Tresc": "Polecam Pana Adama z salonu"},
+            {"Lokalizacja": "Lokalizacja B", "Autor": "Adam Wiśniewski", "Ocena": 1, "Data": "12.05.2026 14:00", "Kategoria": "SERWIS", "Tresc": "Długi czas oczekiwania"},
+            {"Lokalizacja": "Lokalizacja B", "Autor": "Marta Zielińska", "Ocena": 5, "Data": "13.05.2026 15:00", "Kategoria": "SALON", "Tresc": "Wszystko super"},
+            {"Lokalizacja": "Lokalizacja C", "Autor": "Krzysztof Adamczyk", "Ocena": 5, "Data": "14.05.2026 16:00", "Kategoria": "CZĘŚCI", "Tresc": "Szybka dostawa części"}
+        ])
+        self.all_locations = ["Lokalizacja A", "Lokalizacja B", "Lokalizacja C"]
+
+    def _filter_helper(self, df, query, selected_locations, all_locations):
+        filtered = df
+        q = query.lower().strip()
+        if q:
+            filtered = filtered[
+                filtered['Tresc'].astype(str).str.lower().str.contains(q, na=False) |
+                filtered['Autor'].astype(str).str.lower().str.contains(q, na=False) |
+                filtered['Kategoria'].astype(str).str.lower().str.contains(q, na=False) |
+                filtered['Lokalizacja'].astype(str).str.lower().str.contains(q, na=False)
+            ]
+        if all_locations:
+            if not selected_locations:
+                filtered = filtered.iloc[0:0]
+            elif len(selected_locations) < len(all_locations):
+                filtered = filtered[filtered['Lokalizacja'].astype(str).isin(selected_locations)]
+        return filtered
+
+    def test_filter_by_single_location(self):
+        res = self._filter_helper(self.sample_df, query="", selected_locations={"Lokalizacja A"}, all_locations=self.all_locations)
+        self.assertEqual(len(res), 2)
+        self.assertTrue(all(res['Lokalizacja'] == "Lokalizacja A"))
+
+    def test_filter_by_multiple_locations(self):
+        res = self._filter_helper(self.sample_df, query="", selected_locations={"Lokalizacja A", "Lokalizacja B"}, all_locations=self.all_locations)
+        self.assertEqual(len(res), 4)
+        self.assertNotIn("Lokalizacja C", res['Lokalizacja'].values)
+
+    def test_filter_by_all_locations(self):
+        res = self._filter_helper(self.sample_df, query="", selected_locations=set(self.all_locations), all_locations=self.all_locations)
+        self.assertEqual(len(res), 5)
+
+    def test_filter_by_empty_locations(self):
+        res = self._filter_helper(self.sample_df, query="", selected_locations=set(), all_locations=self.all_locations)
+        self.assertEqual(len(res), 0)
+
+    def test_filter_query_and_location_combined(self):
+        # Szukamy "Adam" i tylko z lokalizacji "Lokalizacja A"
+        res = self._filter_helper(self.sample_df, query="Adam", selected_locations={"Lokalizacja A"}, all_locations=self.all_locations)
+        # Adam Nowak (Autor) i Piotr Kowalski (Tresc: "Pana Adama")
+        self.assertEqual(len(res), 2)
+        self.assertTrue(all(res['Lokalizacja'] == "Lokalizacja A"))
+
+        # Szukamy "Adam" tylko z lokalizacji "Lokalizacja B"
+        res_b = self._filter_helper(self.sample_df, query="Adam", selected_locations={"Lokalizacja B"}, all_locations=self.all_locations)
+        self.assertEqual(len(res_b), 1)
+        self.assertEqual(res_b.iloc[0]['Autor'], "Adam Wiśniewski")
+
+        # Szukamy "Adam" z "Lokalizacja A" i "Lokalizacja B"
+        res_ab = self._filter_helper(self.sample_df, query="Adam", selected_locations={"Lokalizacja A", "Lokalizacja B"}, all_locations=self.all_locations)
+        self.assertEqual(len(res_ab), 3)
+
+
 if __name__ == "__main__":
     unittest.main()
 

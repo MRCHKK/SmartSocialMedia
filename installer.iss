@@ -1,6 +1,6 @@
 [Setup]
 AppName=SmartSocialMedia
-AppVersion=3.9
+AppVersion=4.1
 DefaultDirName={autopf}\SmartSocialMedia
 DefaultGroupName=SmartSocialMedia
 OutputDir=C:\PROGRAMOWANIE\SmartSocialMedia\installer
