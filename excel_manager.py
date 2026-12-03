@@ -356,6 +356,7 @@ def generuj_zestawienie(date_range=None, wizytowki_dane=None):
 
     df_full = pd.read_csv(config["CSV_DATABASE"])
     df_full["Data_dt"] = pd.to_datetime(df_full["Data"], format="%d.%m.%Y %H:%M", errors="coerce")
+    df_full["Ocena"] = pd.to_numeric(df_full["Ocena"], errors="coerce")
     df = df_full.copy()
 
     if date_range is not None:
@@ -383,16 +384,17 @@ def generuj_zestawienie(date_range=None, wizytowki_dane=None):
     df["rok"]     = df["Data_dt"].dt.year
     df["miesiac"] = df["Data_dt"].dt.month
 
-    # lokalizacje z config (zachowana kolejność)
+    # lokalizacje z config lub z danych, posortowane alfabetycznie
     lokalizacje_config = config.get("LOKALIZACJE", [])
     lokalizacje_kolejnosc = (
         list(lokalizacje_config.values()) if isinstance(lokalizacje_config, dict)
         else list(lokalizacje_config)
     )
 
-    # jeśli config nie ma LOKALIZACJE, użyj unikalnych wartości z danych
     if not lokalizacje_kolejnosc:
-        lokalizacje_kolejnosc = sorted(df["Lokalizacja"].unique().tolist())
+        lokalizacje_kolejnosc = df["Lokalizacja"].dropna().unique().tolist()
+
+    lokalizacje_kolejnosc = sorted(lokalizacje_kolejnosc, key=lambda s: str(s).casefold())
 
     # Wstępne pogrupowanie dla optymalizacji (zapobiega powtarzającemu się filtrowaniu całego df_full)
     df_by_lok = {
@@ -409,12 +411,14 @@ def generuj_zestawienie(date_range=None, wizytowki_dane=None):
 
     current_row = 1
 
-    for rok in sorted(df["rok"].unique()):
+    for rok in sorted(df["rok"].dropna().unique()):
+        rok = int(rok)
         df_rok = df[df["rok"] == rok]
 
-        current_row = _zapisz_naglowek_roku(ws, current_row, int(rok))
+        current_row = _zapisz_naglowek_roku(ws, current_row, rok)
 
-        for miesiac in sorted(df_rok["miesiac"].unique()):
+        for miesiac in sorted(df_rok["miesiac"].dropna().unique()):
+            miesiac = int(miesiac)
             df_mies = df_rok[df_rok["miesiac"] == miesiac]
             miesiac_label = f"{miesiac:02d}.{rok}"
             miesiac_nazwa = f"{MIESIACE.get(miesiac, str(miesiac))} {rok}"
@@ -437,7 +441,8 @@ def generuj_zestawienie(date_range=None, wizytowki_dane=None):
                 if df_lok_all is not None and not df_lok_all.empty:
                     df_lok_do_mies = df_lok_all[df_lok_all["Data_dt"] < limit_daty]
                     count_do_mies = len(df_lok_do_mies)
-                    avg_do_mies = round(df_lok_do_mies["Ocena"].mean(), 2) if count_do_mies > 0 else "—"
+                    mean_val = df_lok_do_mies["Ocena"].mean() if count_do_mies > 0 else None
+                    avg_do_mies = round(float(mean_val), 2) if pd.notna(mean_val) else "—"
                 else:
                     count_do_mies = 0
                     avg_do_mies = "—"

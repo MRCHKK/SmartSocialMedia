@@ -1,6 +1,6 @@
 [Setup]
 AppName=SmartSocialMedia
-AppVersion=4.1
+AppVersion=4.3
 DefaultDirName={autopf}\SmartSocialMedia
 DefaultGroupName=SmartSocialMedia
 OutputDir=C:\PROGRAMOWANIE\SmartSocialMedia\installer
@@ -11,6 +11,8 @@ SolidCompression=yes
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=lowest
+CloseApplications=yes
+CloseApplicationsFilter=SmartSocialMedia.exe
 
 [Tasks]
 Name: "desktopicon"; Description: "Utwórz skrót na pulpicie"; GroupDescription: "Dodatkowe skróty:"
@@ -31,4 +33,4 @@ Name: "{group}\SmartSocialMedia"; Filename: "{app}\SmartSocialMedia.exe"; IconFi
 Name: "{commondesktop}\SmartSocialMedia"; Filename: "{app}\SmartSocialMedia.exe"; Tasks: desktopicon; IconFilename: "{app}\assets\icon.ico"
 
 [Run]
-Filename: "{app}\SmartSocialMedia.exe"; Description: "Uruchom SmartSocialMedia"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\SmartSocialMedia.exe"; Description: "Uruchom SmartSocialMedia"; Flags: nowait postinstall

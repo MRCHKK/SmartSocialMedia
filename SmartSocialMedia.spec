@@ -14,6 +14,10 @@ ctk_datas = collect_data_files('customtkinter')
 datas_transformers, binaries_transformers, hiddenimports_transformers = collect_all('transformers')
 datas_torch, binaries_torch, hiddenimports_torch = collect_all('torch')
 
+# Filtrujemy zbędne, głęboko zagnieżdżone pliki licencyjne/testowe przekraczające limit MAX_PATH
+datas_torch = [d for d in datas_torch if 'licenses' not in d[0].lower() and 'test' not in d[0].lower()]
+datas_transformers = [d for d in datas_transformers if 'licenses' not in d[0].lower() and 'test' not in d[0].lower()]
+
 a = Analysis(
     ['main_gui.py'],
     pathex=[os.getcwd()],
@@ -64,6 +68,9 @@ a = Analysis(
     cipher=block_cipher,
     noarchive=False,
 )
+
+# Filtrujemy wszystkie zbędne pliki licencyjne zebrane przez hooki PyTorch / Transformers (omija limit MAX_PATH)
+a.datas = [d for d in a.datas if 'licenses' not in d[0].lower() and 'licenses' not in d[1].lower()]
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 

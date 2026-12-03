@@ -2,6 +2,7 @@
 import unittest
 import unittest.mock
 import os
+import sys
 import json
 
 import config_manager
@@ -328,29 +329,27 @@ class TestUpdateManager(unittest.TestCase):
 
     @unittest.mock.patch('update_manager.requests.get')
     def test_check_for_updates_newer_version(self, mock_get):
-        # Symulacja nowszej wersji na serwerze
         mock_response = unittest.mock.MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
-            "version": "9.9",
-            "download_url": "https://example.com/update.zip",
+            "version": "4.10",
+            "download_url": "https://example.com/Setup_SmartSocialMedia.exe",
             "changelog": "Nowe funkcje"
         }
         mock_get.return_value = mock_response
 
         res = update_manager.check_for_updates("https://dummy.url")
         self.assertIsNotNone(res)
-        self.assertEqual(res["version"], "9.9")
-        self.assertEqual(res["download_url"], "https://example.com/update.zip")
+        self.assertEqual(res["version"], "4.10")
+        self.assertEqual(res["download_url"], "https://example.com/Setup_SmartSocialMedia.exe")
 
     @unittest.mock.patch('update_manager.requests.get')
     def test_check_for_updates_older_version(self, mock_get):
-        # Symulacja starszej wersji na serwerze
         mock_response = unittest.mock.MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
             "version": "1.0",
-            "download_url": "https://example.com/update.zip",
+            "download_url": "https://example.com/Setup_SmartSocialMedia.exe",
             "changelog": "Stara wersja"
         }
         mock_get.return_value = mock_response
@@ -358,30 +357,47 @@ class TestUpdateManager(unittest.TestCase):
         res = update_manager.check_for_updates("https://dummy.url")
         self.assertIsNone(res)
 
+    def test_parse_version(self):
+        self.assertTrue(update_manager._is_newer_version("4.10", "4.2"))
+        self.assertTrue(update_manager._is_newer_version("4.2.1", "4.2"))
+        self.assertFalse(update_manager._is_newer_version("4.2", "4.2"))
+        self.assertFalse(update_manager._is_newer_version("4.1", "4.2"))
+
     @unittest.mock.patch('update_manager.requests.get')
     @unittest.mock.patch('update_manager.subprocess.Popen')
-    @unittest.mock.patch('update_manager.zipfile.ZipFile')
-    def test_download_and_install_update(self, mock_zip, mock_popen, mock_get):
-        # Symulacja pobierania pliku ZIP i uruchomienia instalatora PowerShell
+    def test_download_and_install_update(self, mock_popen, mock_get):
         mock_response = unittest.mock.MagicMock()
         mock_response.status_code = 200
-        mock_response.iter_content.return_value = [b"dummy data"]
+        mock_response.headers = {"Content-Length": "12"}
+        mock_response.iter_content.return_value = [b"MZdummy_exe!"]
         mock_get.return_value = mock_response
 
-        with unittest.mock.patch('update_manager.tempfile.mkdtemp', return_value="dummy_temp"), \
-             unittest.mock.patch('update_manager.os.makedirs'), \
-             unittest.mock.patch('update_manager.os.listdir', return_value=[]), \
-             unittest.mock.patch('builtins.open', unittest.mock.mock_open()):
-             
-            success = update_manager.download_and_install_update("https://example.com/update.zip")
+        with update_manager.tempfile.TemporaryDirectory() as tmpdir, \
+             unittest.mock.patch('update_manager.tempfile.mkdtemp', return_value=tmpdir):
+            success = update_manager.download_and_install_update("https://example.com/Setup_SmartSocialMedia.exe")
             self.assertTrue(success)
 
-            # Sprawdzamy czy popen uruchomił skrót powershell z odpowiednimi flagami
             mock_popen.assert_called_once()
             args = mock_popen.call_args[0][0]
-            self.assertEqual(args[0], "powershell")
-            self.assertIn("-ExecutionPolicy", args)
-            self.assertIn("Bypass", args)
+            self.assertTrue(args[0].endswith("Setup_SmartSocialMedia.exe"))
+            self.assertIn("/VERYSILENT", args)
+            self.assertIn("/CLOSEAPPLICATIONS", args)
+
+    @unittest.mock.patch('update_manager.requests.get')
+    @unittest.mock.patch('update_manager.subprocess.Popen')
+    def test_download_and_install_rejects_non_exe(self, mock_popen, mock_get):
+        mock_response = unittest.mock.MagicMock()
+        mock_response.status_code = 200
+        mock_response.headers = {}
+        mock_response.iter_content.return_value = [b"<html>404</html>"]
+        mock_get.return_value = mock_response
+
+        with update_manager.tempfile.TemporaryDirectory() as tmpdir, \
+             unittest.mock.patch('update_manager.tempfile.mkdtemp', return_value=tmpdir):
+            success = update_manager.download_and_install_update("https://example.com/Setup_SmartSocialMedia.exe")
+            self.assertFalse(success)
+            mock_popen.assert_not_called()
+
 
 
 class TestLoggingAndRetention(unittest.TestCase):

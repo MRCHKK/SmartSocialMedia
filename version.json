@@ -1,5 +1,5 @@
 {
-  "version": "4.1",
-  "download_url": "https://github.com/MRCHKK/SmartSocialMedia/releases/download/4.1/SmartSocialMedia.zip",
-  "changelog": "Dodano możliwość wielokrotnego filtrowania opinii po wielu lokalizacjach w widoku bazy opinii (wyszukiwarka lokalizacji, zaznacz/odznacz wszystkie, statystyki i filtrowanie na żywo)."
+  "version": "4.3",
+  "download_url": "https://github.com/MRCHKK/SmartSocialMedia/releases/download/4.3/Setup_SmartSocialMedia.exe",
+  "changelog": "Dodano sortowanie (alfabetycznie, po liczbie opinii i ocenie) oraz filtrowanie ('Tylko z opiniami', wyszukiwarka) na ekranie głównym. W raportach Excel lokalizacje są teraz sortowane alfabetycznie i poprawiono obsługę niepełnych dat/ocen. Przebudowano auto-aktualizację na stabilny cichy instalator Inno Setup."
 }

@@ -11,9 +11,12 @@ raporty/
 # Foldery budowania PyInstaller i Pythona
 dist/
 build/
+installer/
 __pycache__/
 *.spec
 *.pyc
+*.zip
+*.exe
 
 # Środowisko i edytory
 .vscode/
