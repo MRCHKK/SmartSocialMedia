@@ -4,6 +4,12 @@ import os
 import sys
 import ctypes
 
+# W trybie PyInstaller --noconsole (runw.exe) sys.stdout/stderr są None, co powoduje crashe np. w tqdm/print
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, "w", encoding="utf-8")
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, "w", encoding="utf-8")
+
 # Upewnienie się że logger zbierze wszystko do folderu z logami
 os.makedirs("logs", exist_ok=True)
 logging.basicConfig(

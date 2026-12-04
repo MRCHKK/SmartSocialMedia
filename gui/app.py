@@ -239,6 +239,7 @@ class App(ctk.CTk):
                 def download_task():
                     try:
                         import logging
+                        os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
                         from huggingface_hub import snapshot_download
                         model_name = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
                         os.makedirs(model_dir, exist_ok=True)
